@@ -7,6 +7,9 @@ struct NumberWheel: View {
     var digits = 1
     @Binding var selection: Int
 
+    /// 가운데 줄에 온 숫자. 처음부터 값을 주면 창이 열리는 동안 무시돼서 나타난 뒤에 맞춘다.
+    @State private var centeredNumber: Int?
+
     private let height: CGFloat = 200
 
     var body: some View {
@@ -20,12 +23,18 @@ struct NumberWheel: View {
             }
             .scrollTargetLayout()
         }
-        .contentMargins(.vertical, (height - Layout.wheelRowHeight) / 2, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: scrolledNumber, anchor: .center)
+        .scrollPosition(id: $centeredNumber, anchor: .center)
+        .safeAreaPadding(.vertical, (height - Layout.wheelRowHeight) / 2)
         .scrollIndicators(.hidden)
         .frame(width: 64, height: height)
         .mask(fade)
+        .onAppear { centeredNumber = selection }
+        .onChange(of: centeredNumber) {
+            if let centeredNumber {
+                selection = centeredNumber
+            }
+        }
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement()
         .accessibilityLabel(title)
@@ -33,14 +42,6 @@ struct NumberWheel: View {
         .accessibilityAdjustableAction { direction in
             step(by: direction == .increment ? 1 : -1)
         }
-    }
-
-    private var scrolledNumber: Binding<Int?> {
-        Binding(get: { selection }, set: {
-            if let number = $0 {
-                selection = number
-            }
-        })
     }
 
     private var fade: LinearGradient {
@@ -62,6 +63,6 @@ struct NumberWheel: View {
 
     private func step(by offset: Int) {
         guard let index = numbers.firstIndex(of: selection) else { return }
-        selection = numbers[min(numbers.count - 1, max(0, index + offset))]
+        centeredNumber = numbers[min(numbers.count - 1, max(0, index + offset))]
     }
 }

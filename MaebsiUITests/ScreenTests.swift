@@ -65,8 +65,9 @@ final class ScreenTests: XCTestCase {
         allowNotifications()
         XCTAssertTrue(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].waitForExistence(timeout: 10))
         app.otherElements["분"].swipeUp(velocity: .slow)
-        XCTAssertFalse(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].waitForExistence(timeout: 2))
+        waitForPhoto()
         takeScreenshot("alarm-on")
+        XCTAssertFalse(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].exists, "분을 굴리면 시각이 바뀐다")
         app.buttons["완료"].tap()
         XCTAssertTrue(app.buttons["캘린더 열기"].isHittable)
     }

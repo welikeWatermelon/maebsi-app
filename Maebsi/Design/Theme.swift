@@ -62,7 +62,7 @@ enum Layout {
     static let edgeTapRatio: CGFloat = 0.14
     static let calendarCellHeight: CGFloat = 88
     static let wheelRowHeight: CGFloat = 52
-    static let alarmSheetHeight: CGFloat = 408
+    static let alarmSheetHeight: CGFloat = 386
 }
 
 enum Motion {

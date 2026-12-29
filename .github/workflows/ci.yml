@@ -39,6 +39,7 @@ jobs:
             -destination "platform=iOS Simulator,name=$DEVICE" -parallel-testing-enabled NO \
             -derivedDataPath build -resultBundlePath regular.xcresult | xcbeautify --renderer github-actions
       - name: 작은 아이폰에서 화면 테스트
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           xcrun simctl create small "iPhone SE (3rd generation)"
