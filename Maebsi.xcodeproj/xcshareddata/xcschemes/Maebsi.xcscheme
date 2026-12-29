@@ -12,6 +12,9 @@
          <TestableReference skipped = "NO">
             <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D414542534900000000000A" BuildableName = "MaebsiTests.xctest" BlueprintName = "MaebsiTests" ReferencedContainer = "container:Maebsi.xcodeproj"></BuildableReference>
          </TestableReference>
+         <TestableReference skipped = "NO">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "4D414542534900000000001F" BuildableName = "MaebsiUITests.xctest" BlueprintName = "MaebsiUITests" ReferencedContainer = "container:Maebsi.xcodeproj"></BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" useCustomWorkingDirectory = "NO" ignoresPersistentStateOnLaunch = "NO" debugDocumentVersioning = "YES" debugServiceExtension = "internal" allowLocationSimulation = "YES">

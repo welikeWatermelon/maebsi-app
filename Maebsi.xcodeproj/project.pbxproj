@@ -14,6 +14,7 @@
 		};
 		4D4145425349000000000004 /* Maebsi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Maebsi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D4145425349000000000005 /* MaebsiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaebsiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4145425349000000000020 /* MaebsiUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaebsiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D4145425349000000000014 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		4D4145425349000000000015 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		4D4145425349000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -27,11 +28,17 @@
 			path = MaebsiTests;
 			sourceTree = "<group>";
 		};
+		4D4145425349000000000021 /* MaebsiUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MaebsiUITests;
+			sourceTree = "<group>";
+		};
 		4D4145425349000000000002 = {
 			isa = PBXGroup;
 			children = (
 				4D4145425349000000000006,
 				4D4145425349000000000007,
+				4D4145425349000000000021,
 				4D4145425349000000000008,
 				4D4145425349000000000003,
 			);
@@ -42,6 +49,7 @@
 			children = (
 				4D4145425349000000000004,
 				4D4145425349000000000005,
+				4D4145425349000000000020,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -144,6 +152,60 @@
 			target = 4D4145425349000000000009;
 			targetProxy = 4D4145425349000000000011;
 		};
+		4D4145425349000000000022 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4145425349000000000023 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4145425349000000000024 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4145425349000000000025 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D4145425349000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4145425349000000000009;
+			remoteInfo = Maebsi;
+		};
+		4D4145425349000000000026 = {
+			isa = PBXTargetDependency;
+			target = 4D4145425349000000000009;
+			targetProxy = 4D4145425349000000000025;
+		};
+		4D414542534900000000001F /* MaebsiUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4145425349000000000029;
+			buildPhases = (
+				4D4145425349000000000022,
+				4D4145425349000000000023,
+				4D4145425349000000000024,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D4145425349000000000026,
+			);
+			fileSystemSynchronizedGroups = (
+				4D4145425349000000000021 /* MaebsiUITests */,
+			);
+			name = MaebsiUITests;
+			productName = MaebsiUITests;
+			productReference = 4D4145425349000000000020;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		4D4145425349000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -164,6 +226,7 @@
 			targets = (
 				4D4145425349000000000009 /* Maebsi */,
 				4D414542534900000000000A /* MaebsiTests */,
+				4D414542534900000000001F /* MaebsiUITests */,
 			);
 		};
 		4D4145425349000000000016 /* Debug */ = {
@@ -226,6 +289,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "맵시";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.welikewatermelon.maebsi;
@@ -244,6 +308,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "맵시";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.welikewatermelon.maebsi;
@@ -273,6 +338,28 @@
 			};
 			name = Release;
 		};
+		4D4145425349000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.welikewatermelon.maebsi.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_TARGET_NAME = Maebsi;
+			};
+			name = Debug;
+		};
+		4D4145425349000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.welikewatermelon.maebsi.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TEST_TARGET_NAME = Maebsi;
+			};
+			name = Release;
+		};
 		4D414542534900000000001C = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -296,6 +383,15 @@
 			buildConfigurations = (
 				4D414542534900000000001A /* Debug */,
 				4D414542534900000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4145425349000000000029 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4145425349000000000027 /* Debug */,
+				4D4145425349000000000028 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

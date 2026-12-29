@@ -20,16 +20,17 @@ struct APIClientTests {
             "periods": [{ "period": "MORNING", "temperature": -6, "sky": "CLEAR",
                           "precipitation": "NONE", "precipitationProbability": 0 }]
           },
-          "outfit": { "summary": "오늘은 추워요.", "items": [{ "slot": "OUTER", "name": "차콜 울 코트" }] },
+          "outfit": { "summary": "오늘은 추워요.", "items": [{ "slot": "OUTER", "name": "차콜 울 코트", "color": "#3A3D42" }] },
           "image": { "url": "http://test.local/a.jpg", "thumbnailUrl": "http://test.local/a-small.jpg",
                      "alt": "차콜 울 코트 차림", "aiGenerated": true }
         }
         """
         let recommendation: Recommendation = try APIClient.decode(Data(json.utf8), statusCode: 200)
-        #expect(recommendation.category == .minimal)
-        #expect(recommendation.weather.periods == [PeriodWeather(period: .morning, temperature: -6)])
-        #expect(recommendation.outfit.items == [OutfitItem(name: "차콜 울 코트")])
-        #expect(recommendation.image?.alt == "차콜 울 코트 차림")
+        let morning = PeriodWeather(period: .morning, temperature: -6, precipitation: .none)
+        #expect(recommendation.date == CalendarDate(year: 2027, month: 1, day: 15))
+        #expect(recommendation.weather.periods == [morning])
+        #expect(recommendation.outfit.items == [OutfitItem(name: "차콜 울 코트", color: "#3A3D42")])
+        #expect(recommendation.image?.url == URL(string: "http://test.local/a.jpg"))
     }
 
     @Test
@@ -40,6 +41,33 @@ struct APIClientTests {
         """
         let recommendation: Recommendation = try APIClient.decode(Data(json.utf8), statusCode: 200)
         #expect(recommendation.image == nil)
+    }
+
+    @Test
+    func `한 달 기록을 읽는다`() throws {
+        let json = """
+        { "month": "2027-01", "category": "CASUAL", "days": [
+          { "date": "2027-01-15", "temperature": 2, "sky": "OVERCAST", "precipitation": "SNOW",
+            "thumbnailUrl": null, "colors": ["#28324A"] }
+        ] }
+        """
+        let records: MonthRecords = try APIClient.decode(Data(json.utf8), statusCode: 200)
+        let expected = DayRecord(
+            date: CalendarDate(year: 2027, month: 1, day: 15),
+            temperature: 2,
+            sky: .overcast,
+            precipitation: .snow,
+            thumbnailURL: nil,
+            colors: ["#28324A"],
+        )
+        #expect(records.days == [expected])
+    }
+
+    @Test
+    func `날짜가 아닌 글자는 읽지 않는다`() {
+        #expect(throws: DecodingError.self) {
+            let _: [CalendarDate] = try APIClient.decode(Data(#"["어제"]"#.utf8), statusCode: 200)
+        }
     }
 
     @Test(arguments: [
