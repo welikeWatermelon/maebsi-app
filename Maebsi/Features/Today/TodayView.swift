@@ -25,7 +25,7 @@ struct TodayView: View {
             ContentUnavailableView(
                 "오늘 옷차림을 준비하고 있어요",
                 systemImage: "clock",
-                description: Text("준비되면 이 자리에 보여드려요")
+                description: Text("준비되면 이 자리에 보여드려요"),
             )
         case .failed:
             ContentUnavailableView {

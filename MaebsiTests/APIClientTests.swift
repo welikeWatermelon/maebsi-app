@@ -1,17 +1,17 @@
 import Foundation
-import Testing
 @testable import Maebsi
+import Testing
 
 struct APIClientTests {
-    @Test("주소에 경로와 조건을 붙인다")
-    func makesURL() throws {
+    @Test
+    func `주소에 경로와 조건을 붙인다`() throws {
         let client = try APIClient(baseURL: #require(URL(string: "http://test.local:3000")))
         let url = client.makeURL(path: "v1/recommendations/today", query: ["category": "CASUAL"])
         #expect(url.absoluteString == "http://test.local:3000/v1/recommendations/today?category=CASUAL")
     }
 
-    @Test("서버 응답을 읽는다. 모르는 값이 더 있어도 된다")
-    func decodesRecommendation() throws {
+    @Test
+    func `서버 응답에 모르는 값이 더 있어도 읽는다`() throws {
         let json = """
         {
           "date": "2027-01-15", "category": "MINIMAL", "version": 2,
@@ -32,8 +32,8 @@ struct APIClientTests {
         #expect(recommendation.image?.alt == "차콜 울 코트 차림")
     }
 
-    @Test("사진이 없는 날은 image가 nil이다")
-    func decodesMissingImage() throws {
+    @Test
+    func `사진이 없는 날은 image가 nil이다`() throws {
         let json = """
         { "date": "2027-01-15", "category": "CASUAL", "weather": { "periods": [], "source": "기상청" },
           "outfit": { "summary": "", "items": [] }, "image": null }
@@ -42,11 +42,11 @@ struct APIClientTests {
         #expect(recommendation.image == nil)
     }
 
-    @Test("오류는 상태와 코드를 담아 던진다", arguments: [
+    @Test(arguments: [
         (404, #"{"code":"RECOMMENDATION_NOT_READY"}"#, "RECOMMENDATION_NOT_READY"),
         (502, "<html></html>", APIError.unknownCode),
     ])
-    func throwsAPIError(statusCode: Int, body: String, code: String) {
+    func `오류는 상태와 코드를 담아 던진다`(statusCode: Int, body: String, code: String) {
         #expect(throws: APIError(statusCode: statusCode, code: code)) {
             let _: Recommendation = try APIClient.decode(Data(body.utf8), statusCode: statusCode)
         }

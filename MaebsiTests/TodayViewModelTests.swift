@@ -1,18 +1,18 @@
 import Foundation
-import Testing
 @testable import Maebsi
+import Testing
 
 @MainActor
 struct TodayViewModelTests {
-    @Test("받아온 추천을 보여준다")
-    func showsRecommendation() async {
+    @Test
+    func `받아온 추천을 보여준다`() async {
         let viewModel = TodayViewModel(service: StubService { _ in .sample })
         await viewModel.load()
         #expect(viewModel.state == .loaded(.sample))
     }
 
-    @Test("고른 카테고리로 요청한다")
-    func requestsSelectedCategory() async {
+    @Test
+    func `고른 카테고리로 요청한다`() async {
         var requested: [OutfitCategory] = []
         let viewModel = TodayViewModel(service: StubService { category in
             requested.append(category)
@@ -23,15 +23,15 @@ struct TodayViewModelTests {
         #expect(requested == [.casual])
     }
 
-    @Test("아직 준비 중이면 오류가 아니라 준비 중으로 알려준다")
-    func showsPreparing() async {
+    @Test
+    func `아직 준비 중이면 오류가 아니라 준비 중으로 알려준다`() async {
         let viewModel = TodayViewModel(service: StubService { _ in throw RecommendationNotReadyError() })
         await viewModel.load()
         #expect(viewModel.state == .preparing)
     }
 
-    @Test("실패한 뒤 다시 시도하면 보여준다")
-    func recoversAfterRetry() async {
+    @Test
+    func `실패한 뒤 다시 시도하면 보여준다`() async {
         var isOnline = false
         let viewModel = TodayViewModel(service: StubService { _ in
             guard isOnline else { throw URLError(.notConnectedToInternet) }
@@ -45,8 +45,8 @@ struct TodayViewModelTests {
         #expect(viewModel.state == .loaded(.sample))
     }
 
-    @Test("취소된 요청의 결과는 버린다")
-    func ignoresCancelledResult() async {
+    @Test
+    func `취소된 요청의 결과는 버린다`() async {
         let viewModel = TodayViewModel(service: StubService { _ in .sample })
         let task = Task { await viewModel.load() }
         task.cancel()
