@@ -5,13 +5,13 @@ strict: true
 opt_in_rules:
   - empty_count
   - force_unwrapping
-  - unused_import
 
 # SwiftFormat이 여러 줄 목록 끝에 쉼표를 붙인다. 두 도구를 맞춘다.
 trailing_comma:
   mandatory_comma: true
 
 custom_rules:
+  default_execution_mode: swiftsyntax
   no_ui_outside_features:
     name: 화면 코드는 App과 Features에만
     included: ["Maebsi/(Models|Networking|Extensions)/.*\\.swift", ".*ViewModel\\.swift"]
