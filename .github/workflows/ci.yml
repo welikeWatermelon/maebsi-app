@@ -19,6 +19,7 @@ env:
 
 jobs:
   check:
+    # Apple 칩 서버(macos-26)는 자리가 없어 취소되는 일이 있었다. 인텔 서버는 바로 돌아간다.
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
@@ -28,13 +29,9 @@ jobs:
       - name: 모양 검사
         run: swiftformat --lint .
       - name: 린트
-        run: |
-          printf "import SwiftUI\n" > Maebsi/Models/Bad.swift; printf "import Foundation\n\nlet session = URLSession.shared\n" > Maebsi/Features/Today/Bad.swift
-          swiftlint lint --quiet || true; rm Maebsi/Models/Bad.swift Maebsi/Features/Today/Bad.swift
-          swiftlint lint
+        run: swiftlint lint
       - name: 빌드와 테스트
         run: |
-          xcrun simctl list devices available
           set -o pipefail
           xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
             -destination "platform=iOS Simulator,name=$DEVICE" \
