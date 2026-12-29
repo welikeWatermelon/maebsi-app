@@ -16,8 +16,12 @@ struct SunIcon: View {
     var body: some View {
         Canvas { context, _ in
             drawSun(in: context)
-            if isCloudy { drawCloud(in: context) }
-            if isWet { drawPrecipitation(in: context) }
+            if isCloudy {
+                drawCloud(in: context)
+            }
+            if isWet {
+                drawPrecipitation(in: context)
+            }
         }
         .frame(width: 46, height: 44)
         .accessibilityHidden(true)

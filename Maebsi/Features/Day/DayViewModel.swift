@@ -78,7 +78,9 @@ final class DayViewModel {
     func load() async {
         for days in [0, -1, 1] {
             let date = selectedDate.adding(days: days)
-            if date <= today { await loadIfNeeded(Selection(date: date, category: category)) }
+            if date <= today {
+                await loadIfNeeded(Selection(date: date, category: category))
+            }
         }
     }
 
@@ -91,7 +93,9 @@ final class DayViewModel {
     func refresh() async {
         let wasToday = isToday
         today = getToday()
-        if wasToday { selectedDate = today }
+        if wasToday {
+            selectedDate = today
+        }
         for category in OutfitCategory.allCases {
             await reload(Selection(date: today, category: category))
         }
@@ -110,7 +114,9 @@ final class DayViewModel {
         // 날짜나 스타일을 바꾸면 이전 요청은 취소된다. 취소로 생긴 실패를 화면에 남기지 않는다.
         guard !Task.isCancelled else { return }
         // 이미 보여주던 옷은 새로 받기에 실패해도 그대로 둔다.
-        if newState == .failed, case .loaded = states[selection] { return }
+        if newState == .failed, case .loaded = states[selection] {
+            return
+        }
         states[selection] = newState
     }
 

@@ -109,7 +109,9 @@ final class ScreenTests: XCTestCase {
     private func allowNotifications() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', '허용'}")).firstMatch
-        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        if allow.waitForExistence(timeout: 10) {
+            allow.tap()
+        }
     }
 
     private func takeScreenshot(_ name: String) {

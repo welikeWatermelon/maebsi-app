@@ -25,7 +25,11 @@ struct OutfitStage: View {
             .simultaneousGesture(edgeTap(width: proxy.size.width))
         }
         .clipped()
-        .onAppear { if !isMotionReduced { tilt.start() } }
+        .onAppear {
+            if !isMotionReduced {
+                tilt.start()
+            }
+        }
         .onDisappear { tilt.stop() }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("outfitStage")
@@ -68,15 +72,21 @@ struct OutfitStage: View {
     private func edgeTap(width: CGFloat) -> some Gesture {
         SpatialTapGesture()
             .onEnded { value in
-                if value.location.x < width * Layout.edgeTapRatio { move(by: -1) }
-                if value.location.x > width * (1 - Layout.edgeTapRatio) { move(by: 1) }
+                if value.location.x < width * Layout.edgeTapRatio {
+                    move(by: -1)
+                }
+                if value.location.x > width * (1 - Layout.edgeTapRatio) {
+                    move(by: 1)
+                }
             }
     }
 
     /// 날짜와 끌린 거리를 함께 바꾸면 손을 뗀 자리에서 이어서 움직인다.
     private func move(by days: Int) {
         withAnimation(isMotionReduced ? nil : Motion.swipe) {
-            if days != 0 { onMove(days) }
+            if days != 0 {
+                onMove(days)
+            }
             dragWidth = 0
         }
     }

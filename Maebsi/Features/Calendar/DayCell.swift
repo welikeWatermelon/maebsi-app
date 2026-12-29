@@ -40,7 +40,9 @@ struct DayCell: View {
     }
 
     private var numberColor: Color {
-        if isToday { return AppColor.background }
+        if isToday {
+            return AppColor.background
+        }
         return record == nil ? AppColor.disabledText : AppColor.text
     }
 

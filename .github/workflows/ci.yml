@@ -27,7 +27,7 @@ jobs:
       - name: 도구 설치
         run: brew install swiftlint
       - name: 모양 검사
-        run: swiftformat --lint .
+        run: swiftformat --version && swiftformat --lint .
       - name: 린트
         run: swiftlint lint
       - name: 가짜 서버 켜기

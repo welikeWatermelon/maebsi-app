@@ -1,2 +1,4 @@
 # SwiftFormat 기본값을 쓴다. 버전만 알려준다.
 --swift-version 6.2
+# SwiftFormat 버전에 따라 기본값이 달라서 켜 둔다.
+--enable wrapIfStatementBodies

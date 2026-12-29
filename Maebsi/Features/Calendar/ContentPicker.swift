@@ -16,7 +16,11 @@ struct ContentPicker: View {
                         .textStyle(.button)
                         .foregroundStyle(isSelected ? AppColor.text : AppColor.secondaryText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background { if isSelected { thumb } }
+                        .background {
+                            if isSelected {
+                                thumb
+                            }
+                        }
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

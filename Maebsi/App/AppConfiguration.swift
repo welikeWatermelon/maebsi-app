@@ -12,7 +12,9 @@ enum AppConfiguration {
     private static var apiBaseURLText: String? {
         #if DEBUG
             // 화면 테스트가 실행 인자 -APIBaseURL로 가짜 서버의 상황을 고른다.
-            if let override = UserDefaults.standard.string(forKey: "APIBaseURL") { return override }
+            if let override = UserDefaults.standard.string(forKey: "APIBaseURL") {
+                return override
+            }
         #endif
         return Bundle.main.object(forInfoDictionaryKey: "APIBaseURL") as? String
     }

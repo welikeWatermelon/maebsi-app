@@ -36,7 +36,11 @@ struct NumberWheel: View {
     }
 
     private var scrolledNumber: Binding<Int?> {
-        Binding(get: { selection }, set: { if let number = $0 { selection = number } })
+        Binding(get: { selection }, set: {
+            if let number = $0 {
+                selection = number
+            }
+        })
     }
 
     private var fade: LinearGradient {
