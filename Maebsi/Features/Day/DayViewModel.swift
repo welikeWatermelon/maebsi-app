@@ -59,6 +59,11 @@ final class DayViewModel {
         states[Selection(date: date, category: category)] ?? .loading
     }
 
+    func hasPhoto(on date: CalendarDate) -> Bool {
+        guard case let .loaded(recommendation) = state(on: date) else { return false }
+        return recommendation.image != nil
+    }
+
     /// 오늘보다 뒤이거나 기록이 없는 날로는 갈 수 없다.
     func canMove(by days: Int) -> Bool {
         let target = selectedDate.adding(days: days)
