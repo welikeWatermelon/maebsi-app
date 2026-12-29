@@ -1,0 +1,5 @@
+// 서버 주소. xcconfig에서 //는 주석이라 /$()/로 적는다.
+API_BASE_URL = http:/$()/localhost:3000
+
+// 내 컴퓨터에서만 쓰는 값은 Local.xcconfig에 적는다. git에 올라가지 않는다.
+#include? "Local.xcconfig"

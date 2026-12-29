@@ -1,0 +1,2 @@
+# SwiftFormat 기본값을 쓴다. 버전만 알려준다.
+--swift-version 6.2

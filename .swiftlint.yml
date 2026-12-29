@@ -1,0 +1,24 @@
+# SwiftLint 기본 규칙을 그대로 쓴다. 이유와 출처는 docs/conventions.md에 있다.
+included: [Maebsi, MaebsiTests]
+strict: true
+
+opt_in_rules:
+  - empty_count
+  - force_unwrapping
+
+# SwiftFormat이 여러 줄 목록 끝에 쉼표를 붙인다. 두 도구를 맞춘다.
+trailing_comma:
+  mandatory_comma: true
+
+custom_rules:
+  default_execution_mode: swiftsyntax
+  no_ui_outside_features:
+    name: 화면 코드는 App과 Features에만
+    included: ["Maebsi/(Models|Networking|Extensions)/.*\\.swift", ".*ViewModel\\.swift"]
+    regex: "import (SwiftUI|UIKit)"
+    message: Models, Networking, Extensions, ViewModel은 SwiftUI를 모른다.
+  network_only_in_networking:
+    name: 서버 호출은 Networking에만
+    included: "Maebsi/(App|Features|Models|Extensions)/.*\\.swift"
+    regex: "URLSession|URLRequest"
+    message: 서버는 Networking의 서비스를 통해서만 부른다.
