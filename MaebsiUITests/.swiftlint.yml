@@ -1,0 +1,3 @@
+# 테스트 함수 이름은 한글 문장으로 쓴다.
+disabled_rules:
+  - identifier_name

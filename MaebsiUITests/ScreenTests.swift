@@ -1,0 +1,122 @@
+import XCTest
+
+/// 가짜 서버(scripts/fake-server.py)를 켜 두고 앱을 실제로 눌러 본다. 지나가는 화면마다 사진을 남긴다.
+@MainActor
+final class ScreenTests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override nonisolated func setUp() {
+        continueAfterFailure = false
+    }
+
+    func test옷을_밀면_전날로_가고_오늘로_누르면_돌아온다() {
+        launch()
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 30))
+        waitForPhoto()
+        takeScreenshot("main")
+
+        app.swipeRight()
+        let goToday = app.buttons["오늘로"]
+        XCTAssertTrue(goToday.waitForExistence(timeout: 10))
+        waitForPhoto()
+        takeScreenshot("main-yesterday")
+
+        goToday.tap()
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 10))
+        app.swipeLeft()
+        XCTAssertTrue(app.staticTexts["오늘"].exists, "오늘보다 뒤로는 갈 수 없다")
+    }
+
+    func test스타일을_바꾸면_옷이_바뀐다() {
+        launch()
+        app.buttons["캐주얼"].tap()
+        XCTAssertTrue(app.buttons["캐주얼"].isSelected)
+        waitForPhoto()
+        takeScreenshot("main-casual")
+    }
+
+    func test캘린더에서_날짜를_누르면_그날_옷을_보여준다() {
+        launch()
+        app.buttons["캘린더 열기"].tap()
+        XCTAssertTrue(app.staticTexts["그날의 옷"].waitForExistence(timeout: 10))
+        waitForPhoto()
+        takeScreenshot("calendar-outfit")
+        app.buttons["해"].tap()
+        XCTAssertTrue(app.staticTexts["그날의 해"].waitForExistence(timeout: 10))
+        waitForPhoto()
+        takeScreenshot("calendar-sun")
+        app.buttons["달"].tap()
+        XCTAssertTrue(app.staticTexts["그날의 달"].waitForExistence(timeout: 10))
+        waitForPhoto()
+        takeScreenshot("calendar-moon")
+
+        let recordedDays = app.scrollViews.buttons.matching(NSPredicate(format: "enabled == true"))
+        recordedDays.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["캘린더 열기"].waitForExistence(timeout: 10))
+    }
+
+    func test알림_창에서_시각을_고른다() {
+        launch()
+        app.buttons["아침 알림 시간"].tap()
+        XCTAssertTrue(app.staticTexts["알림을 켜면 아침마다 옷차림을 보내드려요"].waitForExistence(timeout: 10))
+        takeScreenshot("alarm-off")
+
+        app.switches["아침 알림"].switches.firstMatch.tap()
+        allowNotifications()
+        XCTAssertTrue(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].waitForExistence(timeout: 10))
+        app.otherElements["분"].swipeUp(velocity: .slow)
+        XCTAssertFalse(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].waitForExistence(timeout: 2))
+        takeScreenshot("alarm-on")
+        app.buttons["완료"].tap()
+        XCTAssertTrue(app.buttons["캘린더 열기"].isHittable)
+    }
+
+    func test사진이_없으면_색과_이름으로_보여준다() {
+        launch(scenario: "no-photo")
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 30))
+        waitForPhoto()
+        takeScreenshot("no-photo")
+    }
+
+    func test오늘_추천이_없으면_준비_중이라고_알려준다() {
+        launch(scenario: "preparing")
+        XCTAssertTrue(app.staticTexts["오늘 옷차림을\n준비하고 있어요"].waitForExistence(timeout: 30))
+        takeScreenshot("preparing")
+    }
+
+    func test불러오지_못하면_다시_시도할_수_있다() {
+        launch(scenario: "broken")
+        XCTAssertTrue(app.buttons["다시 시도"].waitForExistence(timeout: 30))
+        takeScreenshot("failed")
+    }
+
+    private func launch(scenario: String = "") {
+        app.launchArguments = [
+            "-APIBaseURL", "http://localhost:3000/\(scenario)",
+            // 앞 테스트가 저장한 설정에 영향을 받지 않게 한다.
+            "-category", "MINIMAL",
+            "-alarmIsOn", "NO", "-alarmHour", "7", "-alarmMinute", "0",
+            "-AppleLanguages", "(ko)",
+        ]
+        app.launch()
+    }
+
+    /// 사진이 다 뜨고 움직임이 끝날 때까지
+    private func waitForPhoto() {
+        Thread.sleep(forTimeInterval: 3)
+    }
+
+    private func allowNotifications() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', '허용'}")).firstMatch
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+    }
+
+    private func takeScreenshot(_ name: String) {
+        let screen = app.windows.firstMatch.frame.height < 700 ? "small" : "regular"
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "\(screen)-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

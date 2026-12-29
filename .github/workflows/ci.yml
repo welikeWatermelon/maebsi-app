@@ -21,7 +21,7 @@ jobs:
   check:
     # Apple 칩 서버(macos-26)는 자리가 없어 취소되는 일이 있었다. 인텔 서버는 바로 돌아간다.
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: 도구 설치
@@ -30,15 +30,30 @@ jobs:
         run: swiftformat --lint .
       - name: 린트
         run: swiftlint lint
+      - name: 가짜 서버 켜기
+        run: nohup python3 scripts/fake-server.py > fake-server.log 2>&1 &
       - name: 빌드와 테스트
         run: |
           set -o pipefail
           xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
-            -destination "platform=iOS Simulator,name=$DEVICE" \
-            -derivedDataPath build | xcbeautify --renderer github-actions
-      - name: 화면 찍기
-        run: scripts/take-screenshots.sh build/Build/Products/Debug-iphonesimulator/Maebsi.app "$DEVICE" screenshots
+            -destination "platform=iOS Simulator,name=$DEVICE" -parallel-testing-enabled NO \
+            -derivedDataPath build -resultBundlePath regular.xcresult | xcbeautify --renderer github-actions
+      - name: 작은 아이폰에서 화면 테스트
+        run: |
+          set -o pipefail
+          xcrun simctl create small "iPhone SE (3rd generation)"
+          xcodebuild test-without-building -project Maebsi.xcodeproj -scheme Maebsi \
+            -destination "platform=iOS Simulator,name=small" -parallel-testing-enabled NO \
+            -only-testing:MaebsiUITests \
+            -derivedDataPath build -resultBundlePath small.xcresult | xcbeautify --renderer github-actions
+      - name: 화면 사진 꺼내기
+        if: ${{ !cancelled() }}
+        run: |
+          for size in regular small; do
+            if [ -d "$size.xcresult" ]; then scripts/export-screenshots.sh "$size.xcresult" "screenshots/$size"; fi
+          done
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: screenshots
           path: screenshots
