@@ -15,10 +15,18 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.4.1.app
-  DEVICE: iPhone 17
 
 jobs:
   check:
+    name: check (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - size: regular
+            device: iPhone 17
+          - size: small
+            device: iPhone SE (3rd generation)
     # Apple 칩 서버(macos-26)는 자리가 없어 취소되는 일이 있었다. 인텔 서버는 바로 돌아간다.
     runs-on: macos-26-intel
     timeout-minutes: 60
@@ -32,32 +40,22 @@ jobs:
         run: swiftlint lint
       - name: 가짜 서버 켜기
         run: nohup python3 scripts/fake-server.py > fake-server.log 2>&1 &
+      - name: 시뮬레이터 켜기
+        # 새 시뮬레이터는 처음 켜질 때 오래 걸린다. 다 켜진 뒤에 테스트를 시작한다.
+        run: |
+          xcrun simctl create maebsi "${{ matrix.device }}"
+          xcrun simctl bootstatus maebsi -b
       - name: 빌드와 테스트
         run: |
           set -o pipefail
           xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
-            -destination "platform=iOS Simulator,name=$DEVICE" -parallel-testing-enabled NO \
-            -derivedDataPath build -resultBundlePath regular.xcresult | xcbeautify --renderer github-actions
-      - name: 작은 아이폰에서 화면 테스트
-        if: ${{ !cancelled() }}
-        run: |
-          set -o pipefail
-          xcrun simctl shutdown all
-          xcrun simctl create small "iPhone SE (3rd generation)"
-          # 새 시뮬레이터는 처음 켜질 때 오래 걸린다. 다 켜진 뒤에 시작한다.
-          xcrun simctl bootstatus small -b
-          xcodebuild test-without-building -project Maebsi.xcodeproj -scheme Maebsi \
-            -destination "platform=iOS Simulator,name=small" -parallel-testing-enabled NO \
-            -only-testing:MaebsiUITests \
-            -derivedDataPath build -resultBundlePath small.xcresult | xcbeautify --renderer github-actions
+            -destination "platform=iOS Simulator,name=maebsi" -parallel-testing-enabled NO \
+            -derivedDataPath build -resultBundlePath result.xcresult | xcbeautify --renderer github-actions
       - name: 화면 사진 꺼내기
         if: ${{ !cancelled() }}
-        run: |
-          for size in regular small; do
-            if [ -d "$size.xcresult" ]; then scripts/export-screenshots.sh "$size.xcresult" "screenshots/$size"; fi
-          done
+        run: if [ -d result.xcresult ]; then scripts/export-screenshots.sh result.xcresult screenshots; fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.size }}
           path: screenshots

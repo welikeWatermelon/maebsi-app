@@ -11,7 +11,11 @@ import json, pathlib, sys
 folder = pathlib.Path(sys.argv[1])
 for test in json.loads((folder / "manifest.json").read_text()):
     for attachment in test["attachments"]:
-        name = attachment["suggestedHumanReadableName"].rsplit("_", 2)[0]
+        name = attachment["suggestedHumanReadableName"].rsplit("_", 2)[0].replace('"', "").replace(":", "")
         source = folder / attachment["exportedFileName"]
-        source.rename(folder / f"{name}{source.suffix}")
+        # 테스트가 실패하면 화면 설명 글도 함께 나온다. 사진만 남긴다.
+        if source.suffix == ".png":
+            source.rename(folder / f"{name}.png")
+        else:
+            source.unlink()
 PYTHON

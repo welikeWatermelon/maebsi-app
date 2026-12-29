@@ -3,6 +3,8 @@ import XCTest
 /// 가짜 서버(scripts/fake-server.py)를 켜 두고 앱을 실제로 눌러 본다. 지나가는 화면마다 사진을 남긴다.
 @MainActor
 final class ScreenTests: XCTestCase {
+    /// GitHub의 Mac은 느릴 때가 있어서 넉넉히 기다린다.
+    private static let timeout: TimeInterval = 60
     private let app = XCUIApplication()
 
     override nonisolated func setUp() {
@@ -11,18 +13,18 @@ final class ScreenTests: XCTestCase {
 
     func test옷을_밀면_전날로_가고_오늘로_누르면_돌아온다() {
         launch()
-        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("main")
 
         app.swipeRight()
         let goToday = app.buttons["오늘로"]
-        XCTAssertTrue(goToday.waitForExistence(timeout: 10))
+        XCTAssertTrue(goToday.waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("main-yesterday")
 
         goToday.tap()
-        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
         app.swipeLeft()
         XCTAssertTrue(app.staticTexts["오늘"].exists, "오늘보다 뒤로는 갈 수 없다")
     }
@@ -38,56 +40,57 @@ final class ScreenTests: XCTestCase {
     func test캘린더에서_날짜를_누르면_그날_옷을_보여준다() {
         launch()
         app.buttons["캘린더 열기"].tap()
-        XCTAssertTrue(app.staticTexts["그날의 옷"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["그날의 옷"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-outfit")
         app.buttons["해"].tap()
-        XCTAssertTrue(app.staticTexts["그날의 해"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["그날의 해"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-sun")
         app.buttons["달"].tap()
-        XCTAssertTrue(app.staticTexts["그날의 달"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["그날의 달"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-moon")
 
         let recordedDays = app.scrollViews.buttons.matching(NSPredicate(format: "enabled == true"))
         recordedDays.element(boundBy: 0).tap()
-        XCTAssertTrue(app.buttons["캘린더 열기"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["캘린더 열기"].waitForExistence(timeout: Self.timeout))
     }
 
     func test알림_창에서_시각을_고른다() {
         launch()
         app.buttons["아침 알림 시간"].tap()
-        XCTAssertTrue(app.staticTexts["알림을 켜면 아침마다 옷차림을 보내드려요"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["알림을 켜면 아침마다 옷차림을 보내드려요"].waitForExistence(timeout: Self.timeout))
         takeScreenshot("alarm-off")
 
         app.switches["아침 알림"].switches.firstMatch.tap()
-        allowNotifications()
-        XCTAssertTrue(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].waitForExistence(timeout: 10))
+        let turnedOnMessage = app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"]
+        allowNotifications(until: turnedOnMessage)
+        XCTAssertTrue(turnedOnMessage.exists)
         app.otherElements["분"].swipeUp(velocity: .slow)
         waitForPhoto()
         takeScreenshot("alarm-on")
-        XCTAssertFalse(app.staticTexts["매일 7:00에 미니멀 옷차림을 보내드려요"].exists, "분을 굴리면 시각이 바뀐다")
+        XCTAssertFalse(turnedOnMessage.exists, "분을 굴리면 시각이 바뀐다")
         app.buttons["완료"].tap()
         XCTAssertTrue(app.buttons["캘린더 열기"].isHittable)
     }
 
     func test사진이_없으면_색과_이름으로_보여준다() {
         launch(scenario: "no-photo")
-        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("no-photo")
     }
 
     func test오늘_추천이_없으면_준비_중이라고_알려준다() {
         launch(scenario: "preparing")
-        XCTAssertTrue(app.staticTexts["오늘 옷차림을\n준비하고 있어요"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["오늘 옷차림을\n준비하고 있어요"].waitForExistence(timeout: Self.timeout))
         takeScreenshot("preparing")
     }
 
     func test불러오지_못하면_다시_시도할_수_있다() {
         launch(scenario: "broken")
-        XCTAssertTrue(app.buttons["다시 시도"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["다시 시도"].waitForExistence(timeout: Self.timeout))
         takeScreenshot("failed")
     }
 
@@ -107,11 +110,16 @@ final class ScreenTests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
     }
 
-    private func allowNotifications() {
+    /// 허락을 묻는 창은 처음 한 번만, 늦게 뜰 수도 있다.
+    private func allowNotifications(until element: XCUIElement) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', '허용'}")).firstMatch
-        if allow.waitForExistence(timeout: 10) {
-            allow.tap()
+        let deadline = Date.now.addingTimeInterval(Self.timeout)
+        while !element.exists, Date.now < deadline {
+            if allow.exists {
+                allow.tap()
+            }
+            Thread.sleep(forTimeInterval: 1)
         }
     }
 
