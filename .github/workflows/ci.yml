@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.1.app
   DEVICE: iPhone 17
 
 jobs:
@@ -27,9 +28,13 @@ jobs:
       - name: 모양 검사
         run: swiftformat --lint .
       - name: 린트
-        run: swiftlint lint
+        run: |
+          printf "import SwiftUI\n" > Maebsi/Models/Bad.swift; printf "import Foundation\n\nlet session = URLSession.shared\n" > Maebsi/Features/Today/Bad.swift
+          swiftlint lint --quiet || true; rm Maebsi/Models/Bad.swift Maebsi/Features/Today/Bad.swift
+          swiftlint lint
       - name: 빌드와 테스트
         run: |
+          xcrun simctl list devices available
           set -o pipefail
           xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
             -destination "platform=iOS Simulator,name=$DEVICE" \
