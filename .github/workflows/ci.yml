@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# 같은 브랜치에 새로 올리면 이전 검사는 멈춘다.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   DEVICE: iPhone 17
 
