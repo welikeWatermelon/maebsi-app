@@ -42,7 +42,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
+          xcrun simctl shutdown all
           xcrun simctl create small "iPhone SE (3rd generation)"
+          # 새 시뮬레이터는 처음 켜질 때 오래 걸린다. 다 켜진 뒤에 시작한다.
+          xcrun simctl bootstatus small -b
           xcodebuild test-without-building -project Maebsi.xcodeproj -scheme Maebsi \
             -destination "platform=iOS Simulator,name=small" -parallel-testing-enabled NO \
             -only-testing:MaebsiUITests \
