@@ -29,7 +29,7 @@ Xcode에서 iPhone 시뮬레이터를 고르고 ⌘R을 누른다. 테스트는 
 
 ### Mac이 없을 때
 
-GitHub에 브랜치를 올리고 PR을 열면 GitHub의 Mac에서 린트, 빌드, 테스트를 한다. PR의 Checks → CI → Summary 맨 아래 `screenshots`에서 시뮬레이터 화면을 받아 볼 수 있다. 10분쯤 걸린다.
+GitHub에 브랜치를 올리고 PR을 열면 GitHub의 Mac에서 린트, 빌드, 테스트를 한다. PR의 Checks → CI → Summary 맨 아래 `screenshots`에서 시뮬레이터 화면을 받아 볼 수 있다. 10~20분 걸린다.
 
 ## 구조
 
