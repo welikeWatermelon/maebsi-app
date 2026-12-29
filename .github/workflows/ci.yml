@@ -8,17 +8,30 @@ on:
 permissions:
   contents: read
 
+env:
+  DEVICE: iPhone 17
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: macos-26
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: 도구 설치
+        run: brew install swiftlint
+      - name: 모양 검사
+        run: swiftformat --lint .
+      - name: 린트
+        run: swiftlint lint
+      - name: 빌드와 테스트
+        run: |
+          set -o pipefail
+          xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: 화면 찍기
+        run: scripts/take-screenshots.sh build/Build/Products/Debug-iphonesimulator/Maebsi.app "$DEVICE" screenshots
+      - uses: actions/upload-artifact@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npx expo export --platform ios
+          name: screenshots
+          path: screenshots

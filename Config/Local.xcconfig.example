@@ -1,0 +1,7 @@
+// 이 파일을 Local.xcconfig로 복사해서 쓴다.
+
+// Xcode > Settings > Accounts에서 볼 수 있는 팀 ID. 실제 아이폰에 설치할 때 필요하다.
+DEVELOPMENT_TEAM =
+
+// 실제 아이폰에서 볼 때만 적는다. localhost 대신 Mac의 IP를 쓴다.
+// API_BASE_URL = http:/$()/192.168.0.10:3000
