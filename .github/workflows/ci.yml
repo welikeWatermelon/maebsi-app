@@ -51,6 +51,9 @@ jobs:
           xcodebuild test -project Maebsi.xcodeproj -scheme Maebsi \
             -destination "platform=iOS Simulator,name=maebsi" -parallel-testing-enabled NO \
             -derivedDataPath build -resultBundlePath result.xcresult | xcbeautify --renderer github-actions
+      - name: 실패한 이유 보기
+        if: ${{ failure() }}
+        run: if [ -d result.xcresult ]; then xcrun xcresulttool get test-results summary --path result.xcresult; fi
       - name: 화면 사진 꺼내기
         if: ${{ !cancelled() }}
         run: if [ -d result.xcresult ]; then scripts/export-screenshots.sh result.xcresult screenshots; fi

@@ -13,7 +13,6 @@ final class ScreenTests: XCTestCase {
 
     func test옷을_밀면_전날로_가고_오늘로_누르면_돌아온다() {
         launch()
-        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("main")
 
@@ -31,23 +30,24 @@ final class ScreenTests: XCTestCase {
 
     func test스타일을_바꾸면_옷이_바뀐다() {
         launch()
-        app.buttons["캐주얼"].tap()
-        XCTAssertTrue(app.buttons["캐주얼"].isSelected)
+        tapButton("캐주얼")
+        let selectedCasual = app.buttons.matching(NSPredicate(format: "label == '캐주얼' AND selected == true"))
+        XCTAssertTrue(selectedCasual.firstMatch.waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("main-casual")
     }
 
     func test캘린더에서_날짜를_누르면_그날_옷을_보여준다() {
         launch()
-        app.buttons["캘린더 열기"].tap()
+        tapButton("캘린더 열기")
         XCTAssertTrue(app.staticTexts["그날의 옷"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-outfit")
-        app.buttons["해"].tap()
+        tapButton("해")
         XCTAssertTrue(app.staticTexts["그날의 해"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-sun")
-        app.buttons["달"].tap()
+        tapButton("달")
         XCTAssertTrue(app.staticTexts["그날의 달"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("calendar-moon")
@@ -59,7 +59,7 @@ final class ScreenTests: XCTestCase {
 
     func test알림_창에서_시각을_고른다() {
         launch()
-        app.buttons["아침 알림 시간"].tap()
+        tapButton("아침 알림 시간")
         XCTAssertTrue(app.staticTexts["알림을 켜면 아침마다 옷차림을 보내드려요"].waitForExistence(timeout: Self.timeout))
         takeScreenshot("alarm-off")
 
@@ -71,13 +71,12 @@ final class ScreenTests: XCTestCase {
         waitForPhoto()
         takeScreenshot("alarm-on")
         XCTAssertFalse(turnedOnMessage.exists, "분을 굴리면 시각이 바뀐다")
-        app.buttons["완료"].tap()
+        tapButton("완료")
         XCTAssertTrue(app.buttons["캘린더 열기"].isHittable)
     }
 
     func test사진이_없으면_색과_이름으로_보여준다() {
         launch(scenario: "no-photo")
-        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
         waitForPhoto()
         takeScreenshot("no-photo")
     }
@@ -103,6 +102,13 @@ final class ScreenTests: XCTestCase {
             "-AppleLanguages", "(ko)",
         ]
         app.launch()
+        XCTAssertTrue(app.staticTexts["오늘"].waitForExistence(timeout: Self.timeout))
+    }
+
+    private func tapButton(_ name: String) {
+        let button = app.buttons[name]
+        XCTAssertTrue(button.waitForExistence(timeout: Self.timeout), "\(name) 버튼이 없다")
+        button.tap()
     }
 
     /// 사진이 다 뜨고 움직임이 끝날 때까지
